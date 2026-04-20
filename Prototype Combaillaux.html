@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#1B2230"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <title>Mairie de Combaillaux</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --ivoire: #F6F1E8; --ivoire-2: #EFE7D8; --creme: #FBF8F2;
+  --encre: #1B2230; --encre-2: #3B4556; --ardoise: #6B7385;
+  --trait: #D9CFBC; --trait-2: #E8DFCC;
+  --terracotta: #B8553A; --terracotta-d: #8E3E28;
+  --soleil: #D99A3B; --garrigue: #4A5D3A; --garrigue-d: #2F3D26;
+  --serif: "Fraunces", Georgia, serif;
+  --sans: "Inter", -apple-system, Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --r-md: 8px; --r-lg: 14px;
+  --shadow-md: 0 10px 30px -12px rgba(27,34,48,0.12);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0;background:var(--ivoire);color:var(--encre);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:500;color:var(--encre);letter-spacing:-0.01em;margin:0;text-wrap:balance}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;-webkit-tap-highlight-color:transparent}
+input{-webkit-appearance:none;appearance:none;border-radius:0}
+.container{max-width:1280px;margin:0 auto;padding:0 32px}
+.container-wide{max-width:1440px;margin:0 auto;padding:0 32px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--terracotta);font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 20px;font-size:14px;font-weight:500;border-radius:var(--r-md);transition:all 180ms ease;border:1px solid transparent;cursor:pointer;white-space:nowrap;min-height:44px}
+.btn-primary{background:var(--encre);color:var(--creme)}
+.btn-ghost{color:var(--encre);border-color:var(--trait);background:transparent}
+.btn-accent{background:var(--terracotta);color:var(--creme)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--trait);background:var(--creme);font-size:12px;color:var(--encre-2);font-weight:500}
+.chip-dot{width:6px;height:6px;border-radius:50%;background:var(--terracotta);flex-shrink:0}
+.card{background:var(--creme);border:1px solid var(--trait-2);border-radius:var(--r-md);transition:all 200ms ease}
+.lk{display:inline-flex;align-items:center;gap:8px;font-weight:500;color:var(--encre);border-bottom:1px solid var(--trait);padding-bottom:2px}
+.section{padding:80px 0}
+.section-sm{padding:52px 0}
+
+/* ── MOBILE NAV DRAWER ── */
+.nav-overlay{display:none;position:fixed;inset:0;background:rgba(27,34,48,0.6);z-index:100;opacity:0;transition:opacity 240ms}
+.nav-overlay.open{display:block;opacity:1}
+.nav-drawer{position:fixed;top:0;right:-100%;width:min(320px,90vw);height:100%;background:var(--creme);z-index:101;display:flex;flex-direction:column;transition:right 280ms cubic-bezier(.4,0,.2,1);overflow-y:auto;padding-bottom:var(--safe-bottom)}
+.nav-drawer.open{right:0}
+
+@media(max-width:900px){
+  .container,.container-wide{padding:0 20px}
+  .section{padding:56px 0}
+  .section-sm{padding:40px 0}
+  .desktop-only{display:none!important}
+}
+@media(min-width:901px){
+  .mobile-only{display:none!important}
+}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-thumb{background:var(--trait);border-radius:10px}
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+
+/* ══════════════════════════════ ICONS & UTILS ══════════════════════════════ */
+
+const Icon = {
+  Search:   (p) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" {...p}><circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.5"/><path d="M20 20L16 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>,
+  Arrow:    (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  Phone:    (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/></svg>,
+  Mail:     (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.5"/><path d="M3 7l9 6 9-6" stroke="currentColor" strokeWidth="1.5"/></svg>,
+  Pin:      (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z" stroke="currentColor" strokeWidth="1.5"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" strokeWidth="1.5"/></svg>,
+  Clock:    (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5"/><path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>,
+  Calendar: (p) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" {...p}><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" strokeWidth="1.5"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>,
+  Doc:      (p) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" {...p}><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" strokeWidth="1.5"/><path d="M14 3v5h5M9 13h7M9 17h5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>,
+  Family:   (p) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" {...p}><circle cx="8" cy="8" r="3" stroke="currentColor" strokeWidth="1.5"/><circle cx="17" cy="9" r="2.5" stroke="currentColor" strokeWidth="1.5"/><path d="M3 20c0-3 2-5 5-5s5 2 5 5M13 20c0-2.5 1.5-4 4-4s4 1.5 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>,
+  Leaf:     (p) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" {...p}><path d="M5 19C5 11 11 5 20 5c0 9-6 15-14 15-1.5 0-2.5-.2-3.5-.5M5 19c2-5 6-9 11-11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  Building: (p) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" {...p}><path d="M4 21V8l8-5 8 5v13" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><path d="M9 21v-6h6v6M4 21h16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>,
+  Heart:    (p) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" {...p}><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/></svg>,
+  Trash:    (p) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" {...p}><path d="M4 7h16M9 7V4h6v3M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M10 11v6M14 11v6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>,
+  Bus:      (p) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" {...p}><rect x="4" y="4" width="16" height="13" rx="2" stroke="currentColor" strokeWidth="1.5"/><path d="M4 11h16M7 17v2M17 17v2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>,
+  Download: (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" {...p}><path d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  Menu:     (p) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" {...p}><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>,
+  X:        (p) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" {...p}><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>,
+  ChevR:    (p) => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" {...p}><path d="M9 18l6-6-6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+};
+
+function Placeholder({ label="photo", ratio="16/9", tone="garrigue", style={} }) {
+  const palettes = {
+    garrigue:{ bg:"#3E4E35", stripe:"#4A5D3A", fg:"#E4DFCF" },
+    terra:   { bg:"#9B4A33", stripe:"#B8553A", fg:"#F6ECD9" },
+    pierre:  { bg:"#D9CFBC", stripe:"#E8DFCC", fg:"#3B4556" },
+    soleil:  { bg:"#C4872E", stripe:"#D99A3B", fg:"#2A1F0E" },
+    nuit:    { bg:"#1B2230", stripe:"#2A3344", fg:"#E4DFCF" },
+  };
+  const c = palettes[tone] || palettes.garrigue;
+  const id = React.useId().replace(/:/g,"");
+  return (
+    <div style={{ position:"relative", width:"100%", aspectRatio:ratio, background:c.bg, overflow:"hidden", borderRadius:8, ...style }}>
+      <svg width="100%" height="100%" style={{ position:"absolute", inset:0 }} preserveAspectRatio="none">
+        <defs><pattern id={id} width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="14" stroke={c.stripe} strokeWidth="10"/></pattern></defs>
+        <rect width="100%" height="100%" fill={`url(#${id})`}/>
+      </svg>
+      <div style={{ position:"absolute", inset:0, display:"flex", alignItems:"flex-end", padding:16 }}>
+        {label && <div style={{ fontFamily:"var(--mono)", fontSize:11, letterSpacing:"0.08em", textTransform:"uppercase", background:"rgba(0,0,0,0.35)", color:c.fg, padding:"5px 10px", borderRadius:4 }}>▸ {label}</div>}
+      </div>
+    </div>
+  );
+}
+
+function Logo({ size=40, dark=false }) {
+  const stroke = dark ? "#F6F1E8" : "#1B2230";
+  return (
+    <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+      <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+        <path d="M8 14 L24 6 L40 14 V32 C40 38 33 43 24 44 C15 43 8 38 8 32 Z" stroke={stroke} strokeWidth="1.5" fill="none"/>
+        <circle cx="24" cy="22" r="5" fill="#B8553A"/>
+        <path d="M14 32 L20 26 L26 30 L34 22" stroke={stroke} strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+      </svg>
+      <div style={{ lineHeight:1.05 }}>
+        <div style={{ fontFamily:"var(--mono)", fontSize:9, letterSpacing:"0.18em", color:dark?"var(--trait)":"var(--ardoise)", textTransform:"uppercase", marginBottom:2 }}>Commune de</div>
+        <div style={{ fontFamily:"var(--serif)", fontSize:18, fontWeight:500, color:dark?"var(--creme)":"var(--encre)" }}>Combaillaux</div>
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════ SHELL ══════════════════════════════ */
+
+function TopBar() {
+  return (
+    <div className="desktop-only" style={{ background:"var(--encre)", color:"var(--creme)", fontSize:12.5 }}>
+      <div className="container-wide" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", height:40 }}>
+        <div style={{ display:"flex", gap:22, alignItems:"center", color:"rgba(246,241,232,0.78)" }}>
+          <span style={{ display:"inline-flex", gap:8, alignItems:"center" }}><Icon.Pin/> 12 place de la Mairie, 34980 Combaillaux</span>
+          <span style={{ opacity:0.4 }}>·</span>
+          <span style={{ display:"inline-flex", gap:8, alignItems:"center" }}><Icon.Clock/> Lun–Ven 9h–12h / 14h–17h</span>
+        </div>
+        <div style={{ display:"flex", gap:18, alignItems:"center" }}>
+          <a href="tel:0467671011" style={{ display:"inline-flex", gap:8, alignItems:"center", opacity:0.78 }}><Icon.Phone/> 04 67 67 10 11</a>
+          <span style={{ opacity:0.3 }}>|</span>
+          <a href="#" style={{ opacity:0.78 }}>Espace élus</a>
+          <span style={{ background:"var(--terracotta)", color:"var(--creme)", padding:"4px 10px", borderRadius:4, fontWeight:500, fontFamily:"var(--mono)", fontSize:11 }}>FR · OC</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MobileDrawer({ open, onClose, onNavigate, current }) {
+  const pages = [
+    { id:"home", label:"Accueil" },
+    { id:"demarches", label:"Démarches" },
+    { id:"actu", label:"Actualité" },
+    { id:"conseil", label:"Conseil municipal" },
+    { id:"agenda", label:"Agenda" },
+  ];
+  React.useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
+  return <>
+    <div className={"nav-overlay" + (open ? " open" : "")} onClick={onClose}/>
+    <div className={"nav-drawer" + (open ? " open" : "")}>
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"16px 20px", borderBottom:"1px solid var(--trait-2)", paddingTop:"calc(16px + var(--safe-top))" }}>
+        <Logo/>
+        <button onClick={onClose} style={{ width:44, height:44, display:"grid", placeItems:"center", borderRadius:8, background:"var(--ivoire)" }}><Icon.X/></button>
+      </div>
+      <nav style={{ padding:"12px 12px" }}>
+        {pages.map(p => (
+          <button key={p.id} onClick={() => { onNavigate(p.id); onClose(); }} style={{ width:"100%", display:"flex", justifyContent:"space-between", alignItems:"center", padding:"14px 12px", borderRadius:10, fontSize:16, fontWeight:500, color:current===p.id?"var(--terracotta)":"var(--encre)", background:current===p.id?"var(--ivoire)":"transparent", textAlign:"left", marginBottom:4 }}>
+            {p.label}<Icon.ChevR style={{ opacity:0.4 }}/>
+          </button>
+        ))}
+      </nav>
+      <div style={{ margin:"0 12px", padding:"16px", background:"var(--ivoire)", borderRadius:12 }}>
+        <div style={{ fontFamily:"var(--mono)", fontSize:10, letterSpacing:"0.14em", textTransform:"uppercase", color:"var(--ardoise)", marginBottom:12 }}>Accès direct</div>
+        {["Signaler un problème","Déchets & tri","Cantine scolaire","Inscription électorale"].map(l => (
+          <a key={l} href="#" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"11px 0", borderTop:"1px solid var(--trait-2)", fontSize:14, color:"var(--encre-2)" }}>
+            {l}<Icon.Arrow style={{ opacity:0.4 }}/>
+          </a>
+        ))}
+      </div>
+      <div style={{ margin:"16px 12px 0", padding:"16px 20px", background:"var(--terracotta)", borderRadius:12, color:"var(--creme)" }}>
+        <div style={{ fontFamily:"var(--mono)", fontSize:10, letterSpacing:"0.12em", textTransform:"uppercase", opacity:0.85, marginBottom:8 }}>Mairie</div>
+        <a href="tel:0467671011" style={{ display:"flex", gap:10, alignItems:"center", fontSize:16, fontWeight:500 }}><Icon.Phone/> 04 67 67 10 11</a>
+        <div style={{ fontSize:12.5, opacity:0.75, marginTop:6 }}>Lun–Ven 9h–12h / 14h–17h</div>
+      </div>
+    </div>
+  </>;
+}
+
+function MainNav({ onNavigate, current }) {
+  const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const pages = [
+    { id:"home", label:"Accueil" },
+    { id:"demarches", label:"Démarches" },
+    { id:"actu", label:"Actualité" },
+    { id:"conseil", label:"Conseil municipal" },
+    { id:"agenda", label:"Agenda" },
+  ];
+  return (
+    <>
+      <MobileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} onNavigate={onNavigate} current={current}/>
+      <header style={{ background:"var(--creme)", borderBottom:"1px solid var(--trait-2)", position:"sticky", top:0, zIndex:40 }}>
+        <div className="container-wide" style={{ display:"flex", alignItems:"center", justifyContent:"space-between", height:72, gap:24 }}>
+          <a onClick={() => onNavigate("home")} style={{ cursor:"pointer", flexShrink:0 }}><Logo/></a>
+
+          {/* Desktop nav */}
+          <nav className="desktop-only" style={{ display:"flex", gap:2 }}>
+            {pages.map(p => (
+              <button key={p.id} onClick={() => onNavigate(p.id)} style={{ padding:"10px 14px", fontSize:14, fontWeight:500, color:current===p.id?"var(--terracotta)":"var(--encre)", borderBottom:current===p.id?"2px solid var(--terracotta)":"2px solid transparent", borderRadius:0, minHeight:44 }}>{p.label}</button>
+            ))}
+          </nav>
+          <div className="desktop-only" style={{ display:"flex", gap:10 }}>
+            <button className="btn btn-ghost" style={{ padding:"10px 14px" }}><Icon.Search/> <span style={{ fontSize:13 }}>Rechercher</span></button>
+            <button className="btn btn-accent" onClick={() => onNavigate("demarches")}>Mes démarches <Icon.Arrow/></button>
+          </div>
+
+          {/* Mobile actions */}
+          <div className="mobile-only" style={{ display:"flex", gap:8, alignItems:"center" }}>
+            <button className="btn btn-accent" onClick={() => onNavigate("demarches")} style={{ fontSize:13, padding:"10px 14px" }}>Démarches</button>
+            <button onClick={() => setDrawerOpen(true)} style={{ width:44, height:44, display:"grid", placeItems:"center", borderRadius:8, border:"1px solid var(--trait)", background:"transparent" }}><Icon.Menu/></button>
+          </div>
+        </div>
+
+        {/* Desktop quick links */}
+        <div className="desktop-only" style={{ borderTop:"1px solid var(--trait-2)", background:"var(--ivoire)", fontSize:12, color:"var(--ardoise)" }}>
+          <div className="container-wide" style={{ display:"flex", gap:24, height:36, alignItems:"center", fontFamily:"var(--mono)", letterSpacing:"0.06em", textTransform:"uppercase", overflowX:"auto" }}>
+            <span style={{ color:"var(--terracotta)", flexShrink:0 }}>↳ accès rapides</span>
+            {["Signaler un problème","Déchets & tri","Cantine scolaire","Inscription électorale","Location de salles","Bulletin municipal"].map(l => <a key={l} href="#" style={{ flexShrink:0 }}>{l}</a>)}
+          </div>
+        </div>
+      </header>
+    </>
+  );
+}
+
+/* Mobile bottom nav bar */
+function BottomNav({ current, onNavigate }) {
+  const items = [
+    { id:"home", icon:<Icon.Building/>, label:"Accueil" },
+    { id:"demarches", icon:<Icon.Doc/>, label:"Démarches" },
+    { id:"actu", icon:<Icon.Heart/>, label:"Actualité" },
+    { id:"agenda", icon:<Icon.Calendar/>, label:"Agenda" },
+    { id:"conseil", icon:<Icon.Family/>, label:"Conseil" },
+  ];
+  return (
+    <div className="mobile-only" style={{ position:"fixed", bottom:0, left:0, right:0, zIndex:50, background:"var(--creme)", borderTop:"1px solid var(--trait-2)", display:"flex", paddingBottom:"var(--safe-bottom)" }}>
+      {items.map(it => (
+        <button key={it.id} onClick={() => onNavigate(it.id)} style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", gap:4, padding:"10px 4px 8px", color:current===it.id?"var(--terracotta)":"var(--ardoise)", background:"transparent" }}>
+          <div style={{ transform:current===it.id?"scale(1.1)":"scale(1)", transition:"transform 150ms" }}>{it.icon}</div>
+          <div style={{ fontSize:9.5, fontFamily:"var(--mono)", letterSpacing:"0.06em", textTransform:"uppercase", fontWeight:500 }}>{it.label}</div>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Footer({ onNavigate }) {
+  return (
+    <footer style={{ background:"var(--encre)", color:"var(--creme)", paddingBottom:"calc(64px + var(--safe-bottom))" }}>
+      <div className="container-wide" style={{ padding:"60px 32px 0" }}>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(200px, 1fr))", gap:40, paddingBottom:48 }}>
+          <div>
+            <Logo dark/>
+            <p style={{ color:"rgba(246,241,232,0.6)", fontSize:13.5, marginTop:16, maxWidth:260, lineHeight:1.6 }}>Village de l'Hérault aux portes de Montpellier, entre garrigue, vignes et collines du Pic Saint-Loup.</p>
+            <a href="tel:0467671011" style={{ display:"inline-flex", gap:10, alignItems:"center", marginTop:16, padding:"12px 18px", border:"1px solid rgba(246,241,232,0.2)", borderRadius:8, fontSize:14, color:"rgba(246,241,232,0.9)" }}>
+              <Icon.Phone/> 04 67 67 10 11
+            </a>
+          </div>
+          <div>
+            <div style={{ fontFamily:"var(--mono)", fontSize:11, letterSpacing:"0.14em", textTransform:"uppercase", color:"var(--soleil)", marginBottom:16 }}>Horaires</div>
+            <ul style={{ listStyle:"none", padding:0, margin:0, display:"flex", flexDirection:"column", gap:8 }}>
+              {["Lundi · 9h–12h / 14h–17h","Mardi · 9h–12h / 14h–17h","Mercredi · 9h–12h","Jeudi · 9h–12h / 14h–18h","Vendredi · 9h–12h"].map(l => <li key={l} style={{ fontSize:13.5, color:"rgba(246,241,232,0.75)" }}>{l}</li>)}
+            </ul>
+          </div>
+          <div>
+            <div style={{ fontFamily:"var(--mono)", fontSize:11, letterSpacing:"0.14em", textTransform:"uppercase", color:"var(--soleil)", marginBottom:16 }}>Navigation</div>
+            <ul style={{ listStyle:"none", padding:0, margin:0, display:"flex", flexDirection:"column", gap:10 }}>
+              {[{id:"home",l:"La commune"},{id:"demarches",l:"Démarches"},{id:"actu",l:"Actualité"},{id:"agenda",l:"Agenda"},{id:"conseil",l:"Conseil municipal"}].map(p => <li key={p.id}><a onClick={() => onNavigate(p.id)} href="#" style={{ fontSize:13.5, color:"rgba(246,241,232,0.75)" }}>{p.l}</a></li>)}
+            </ul>
+          </div>
+          <div>
+            <div style={{ fontFamily:"var(--mono)", fontSize:11, letterSpacing:"0.14em", textTransform:"uppercase", color:"var(--soleil)", marginBottom:16 }}>Liens utiles</div>
+            <ul style={{ listStyle:"none", padding:0, margin:0, display:"flex", flexDirection:"column", gap:10 }}>
+              {["Service-public.fr","Préfecture de l'Hérault","Département 34","Montpellier Métropole"].map(l => <li key={l} style={{ fontSize:13.5, color:"rgba(246,241,232,0.75)" }}><a href="#">{l}</a></li>)}
+            </ul>
+          </div>
+        </div>
+        <div style={{ borderTop:"1px solid rgba(246,241,232,0.1)", padding:"20px 0 24px", display:"flex", justifyContent:"space-between", fontSize:12, color:"rgba(246,241,232,0.5)", fontFamily:"var(--mono)", flexWrap:"wrap", gap:12 }}>
+          <div>© 2026 Commune de Combaillaux</div>
+          <div style={{ display:"flex", gap:18, flexWrap:"wrap" }}>
+            <a href="#">Mentions légales</a><a href="#">Accessibilité</a><a href="#">Données personnelles</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* ══════════════════════════════ HOMEPAGE ══════════════════════════════ */
+
+function HeroHome({ onNavigate }) {
+  const [q, setQ] = React.useState("");
+  return (
+    <section style={{ position:"relative", background:"var(--ivoire)", overflow:"hidden" }}>
+      <div style={{ position:"absolute", inset:0, zIndex:0 }}>
+        <Placeholder label="panorama du village" ratio="auto" tone="garrigue" style={{ height:"100%", borderRadius:0 }}/>
+        <div style={{ position:"absolute", inset:0, background:"linear-gradient(180deg,rgba(27,34,48,0.2) 0%,rgba(27,34,48,0.7) 65%,rgba(27,34,48,0.9) 100%)" }}/>
+      </div>
+      <div className="container-wide" style={{ position:"relative", zIndex:1, padding:"64px 20px 48px" }}>
+        {/* Mobile layout */}
+        <div className="mobile-only">
+          <div style={{ display:"inline-flex", alignItems:"center", gap:10, padding:"5px 12px", border:"1px solid rgba(246,241,232,0.3)", borderRadius:999, color:"var(--creme)", fontFamily:"var(--mono)", fontSize:10, letterSpacing:"0.12em", textTransform:"uppercase", marginBottom:20, background:"rgba(27,34,48,0.3)" }}>
+            <span style={{ width:5, height:5, borderRadius:999, background:"var(--soleil)" }}/>
+            Commune de l'Hérault · 1 842 hab.
+          </div>
+          <h1 style={{ fontFamily:"var(--serif)", color:"var(--creme)", fontSize:"clamp(32px,8.5vw,50px)", lineHeight:1.05, fontWeight:400, letterSpacing:"-0.02em" }}>
+            Entre garrigue<br/>et <em style={{ fontStyle:"italic", color:"var(--soleil)" }}>Pic Saint-Loup,</em><br/>une commune de<br/>caractère.
+          </h1>
+          <p style={{ color:"rgba(246,241,232,0.8)", fontSize:16, maxWidth:480, marginTop:16, lineHeight:1.5 }}>Votre portail municipal : démarches, actualité et vie du village.</p>
+          {/* Alert card */}
+          <div style={{ marginTop:24, background:"var(--terracotta)", color:"var(--creme)", padding:"16px 18px", borderRadius:12, display:"flex", gap:14, alignItems:"flex-start" }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style={{ flexShrink:0, marginTop:2 }}><path d="M12 9v4m0 4h.01M10.3 3.86l-8 13.9A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.24l-8-13.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/></svg>
+            <div>
+              <div style={{ fontFamily:"var(--mono)", fontSize:10, letterSpacing:"0.12em", textTransform:"uppercase", opacity:0.85 }}>Info · 18 avril</div>
+              <div style={{ fontFamily:"var(--serif)", fontSize:16, lineHeight:1.3, marginTop:4 }}>Travaux rue des Tilleuls — circulation alternée jusqu'au 30 avril.</div>
+            </div>
+          </div>
+          {/* Search */}
+          <div style={{ marginTop:20, background:"var(--creme)", borderRadius:12, padding:6, display:"flex", alignItems:"center", gap:6 }}>
+            <div style={{ padding:"0 6px 0 10px", color:"var(--ardoise)" }}><Icon.Search/></div>
+            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Rechercher (cantine, urbanisme…)" style={{ flex:1, padding:"12px 4px", border:"none", outline:"none", fontSize:14, background:"transparent", color:"var(--encre)", fontFamily:"var(--sans)" }}/>
+            <button className="btn btn-primary" style={{ padding:"10px 14px", fontSize:13 }}>OK</button>
+          </div>
+        </div>
+
+        {/* Desktop layout */}
+        <div className="desktop-only" style={{ display:"grid", gridTemplateColumns:"1.4fr 1fr", gap:64, alignItems:"end", minHeight:500 }}>
+          <div>
+            <div style={{ display:"inline-flex", alignItems:"center", gap:12, padding:"6px 14px", border:"1px solid rgba(246,241,232,0.3)", borderRadius:999, color:"var(--creme)", fontFamily:"var(--mono)", fontSize:11, letterSpacing:"0.14em", textTransform:"uppercase", marginBottom:28, backdropFilter:"blur(8px)", background:"rgba(27,34,48,0.25)" }}>
+              <span style={{ width:6, height:6, borderRadius:999, background:"var(--soleil)" }}/>
+              Commune de l'Hérault · 1 842 habitants
+            </div>
+            <h1 style={{ fontFamily:"var(--serif)", color:"var(--creme)", fontSize:"clamp(44px,5.6vw,88px)", lineHeight:1.0, fontWeight:400, letterSpacing:"-0.02em" }}>
+              Entre garrigue<br/>et <em style={{ fontStyle:"italic", color:"var(--soleil)" }}>Pic Saint-Loup,</em><br/>une commune de<br/>caractère et de proximité.
+            </h1>
+            <p style={{ color:"rgba(246,241,232,0.82)", fontSize:18, maxWidth:520, marginTop:28, lineHeight:1.55 }}>Un portail clair pour vos démarches, l'actualité municipale et la vie associative.</p>
+            <div style={{ marginTop:40, background:"var(--creme)", borderRadius:14, padding:8, display:"flex", alignItems:"center", gap:8, maxWidth:600, boxShadow:"0 20px 60px -20px rgba(0,0,0,0.45)" }}>
+              <div style={{ padding:"0 8px 0 14px", color:"var(--ardoise)" }}><Icon.Search/></div>
+              <input value={q} onChange={e => setQ(e.target.value)} placeholder="Que cherchez-vous ? (carte d'identité, cantine, urbanisme…)" style={{ flex:1, padding:"16px 4px", border:"none", outline:"none", fontSize:15, background:"transparent", color:"var(--encre)", fontFamily:"var(--sans)" }}/>
+              <button className="btn btn-primary" style={{ padding:"14px 22px" }}>Rechercher</button>
+            </div>
+            <div style={{ display:"flex", gap:8, marginTop:16, flexWrap:"wrap" }}>
+              <span style={{ fontSize:12, color:"rgba(246,241,232,0.55)", fontFamily:"var(--mono)", alignSelf:"center", marginRight:4 }}>Populaire →</span>
+              {["Urbanisme","Cantine","Encombrants","État civil"].map(s => <button key={s} onClick={() => setQ(s)} style={{ padding:"6px 12px", border:"1px solid rgba(246,241,232,0.2)", borderRadius:999, color:"rgba(246,241,232,0.8)", fontSize:12.5, background:"rgba(27,34,48,0.35)", backdropFilter:"blur(4px)" }}>{s}</button>)}
+            </div>
+          </div>
+          <div style={{ display:"flex", flexDirection:"column", gap:14, paddingBottom:8 }}>
+            <div style={{ background:"var(--terracotta)", color:"var(--creme)", padding:"20px 22px", borderRadius:12, display:"flex", gap:16, alignItems:"flex-start" }}>
+              <div style={{ width:36, height:36, borderRadius:999, background:"rgba(246,241,232,0.18)", flexShrink:0, display:"grid", placeItems:"center" }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 9v4m0 4h.01M10.3 3.86l-8 13.9A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.24l-8-13.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/></svg>
+              </div>
+              <div>
+                <div style={{ fontFamily:"var(--mono)", fontSize:10.5, letterSpacing:"0.14em", textTransform:"uppercase", opacity:0.85 }}>Information · 18 avril</div>
+                <div style={{ fontFamily:"var(--serif)", fontSize:19, lineHeight:1.3, marginTop:6 }}>Travaux rue des Tilleuls<br/>circulation alternée jusqu'au 30 avril.</div>
+                <a href="#" style={{ display:"inline-flex", alignItems:"center", gap:6, marginTop:12, fontSize:13, borderBottom:"1px solid rgba(246,241,232,0.5)", paddingBottom:2 }}>Lire l'info <Icon.Arrow/></a>
+              </div>
+            </div>
+            <div style={{ background:"var(--creme)", padding:"20px 22px", borderRadius:12, display:"grid", gridTemplateColumns:"auto 1fr auto", gap:18, alignItems:"center" }}>
+              <div style={{ fontFamily:"var(--serif)", fontSize:38, lineHeight:1 }}>14°</div>
+              <div>
+                <div style={{ fontSize:13.5, fontWeight:500 }}>Ciel clair, vent d'autan</div>
+                <div style={{ fontSize:12, color:"var(--ardoise)", marginTop:2 }}>Combaillaux · maintenant</div>
+              </div>
+              <div style={{ fontFamily:"var(--mono)", fontSize:11, color:"var(--ardoise)", textAlign:"right" }}><div>J+1 · 16°</div><div>J+2 · 18°</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function QuickAccess() {
+  const items = [
+    { icon:<Icon.Doc/>, label:"État civil", sub:"Actes, livret" },
+    { icon:<Icon.Building/>, label:"Urbanisme", sub:"Permis, DP" },
+    { icon:<Icon.Family/>, label:"Enfance", sub:"Écoles, cantine" },
+    { icon:<Icon.Trash/>, label:"Déchets", sub:"Collecte, tri" },
+    { icon:<Icon.Calendar/>, label:"Agenda", sub:"Événements" },
+    { icon:<Icon.Heart/>, label:"CCAS", sub:"Solidarité" },
+    { icon:<Icon.Leaf/>, label:"Environnement", sub:"Garrigue, eau" },
+    { icon:<Icon.Bus/>, label:"Mobilité", sub:"Bus, covoit." },
+  ];
+  return (
+    <section style={{ background:"var(--creme)", borderTop:"1px solid var(--trait-2)", borderBottom:"1px solid var(--trait-2)" }}>
+      <div className="container-wide" style={{ padding:"0 20px" }}>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)" }}>
+          {items.slice(0,4).map((it,i) => (
+            <a key={it.label} href="#" style={{ display:"flex", flexDirection:"column", alignItems:"flex-start", gap:6, padding:"18px 16px", borderLeft:i===0?"none":"1px solid var(--trait-2)" }}>
+              <div style={{ color:"var(--terracotta)" }}>{it.icon}</div>
+              <div style={{ fontSize:13, fontWeight:500, marginTop:4 }}>{it.label}</div>
+              <div className="desktop-only" style={{ fontSize:12, color:"var(--ardoise)" }}>{it.sub}</div>
+            </a>
+          ))}
+        </div>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", borderTop:"1px solid var(--trait-2)" }}>
+          {items.slice(4).map((it,i) => (
+            <a key={it.label} href="#" style={{ display:"flex", flexDirection:"column", alignItems:"flex-start", gap:6, padding:"18px 16px", borderLeft:i===0?"none":"1px solid var(--trait-2)" }}>
+              <div style={{ color:"var(--terracotta)" }}>{it.icon}</div>
+              <div style={{ fontSize:13, fontWeight:500, marginTop:4 }}>{it.label}</div>
+              <div className="desktop-only" style={{ fontSize:12, color:"var(--ardoise)" }}>{it.sub}</div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function EditoSection() {
+  return (
+    <section className="section" style={{ background:"var(--ivoire)" }}>
+      <div className="container-wide">
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(300px,1fr))", gap:48 }}>
+          <div>
+            <div className="eyebrow">— 01 · Mot du maire</div>
+            <h2 style={{ fontSize:"clamp(28px,3vw,44px)", marginTop:16, fontWeight:400, lineHeight:1.1 }}>
+              <em style={{ fontStyle:"italic", color:"var(--terracotta)" }}>Un village</em> où l'on se parle, où l'on se connaît, où l'on agit.
+            </h2>
+            <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:20, marginTop:40, paddingTop:28, borderTop:"1px solid var(--trait)" }}>
+              {[{n:"1 842",l:"habitants"},{n:"6,2 km²",l:"superficie"},{n:"118 m",l:"d'altitude"}].map(s => (
+                <div key={s.l}>
+                  <div style={{ fontFamily:"var(--serif)", fontSize:30, fontWeight:500, lineHeight:1 }}>{s.n}</div>
+                  <div style={{ fontFamily:"var(--mono)", fontSize:10, color:"var(--ardoise)", letterSpacing:"0.1em", textTransform:"uppercase", marginTop:6 }}>{s.l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{ display:"flex", gap:24, alignItems:"flex-start" }}>
+            <Placeholder label="maire" ratio="3/4" tone="pierre" style={{ width:120, flexShrink:0, borderRadius:8 }}/>
+            <div>
+              <p style={{ fontSize:15, lineHeight:1.65, color:"var(--encre-2)", margin:0 }}>Ce nouveau portail est pensé pour <strong style={{ color:"var(--encre)" }}>vous faciliter la vie</strong>&nbsp;: retrouver une information, faire une démarche, suivre les décisions du conseil.</p>
+              <div style={{ marginTop:20 }}>
+                <div style={{ fontFamily:"var(--serif)", fontStyle:"italic", fontSize:17 }}>Daniel Floutard</div>
+                <div style={{ fontFamily:"var(--mono)", fontSize:10, color:"var(--ardoise)", letterSpacing:"0.08em", textTransform:"uppercase", marginTop:2 }}>Maire de Combaillaux</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function NewsSection({ onNavigate }) {
+  const news = [
+    { t:"Budget 2026 adopté", d:"14 avril 2026", cat:"Conseil municipal", tone:"garrigue", ex:"Un budget primitif 2026 à 3,2 M€ sans hausse des taux communaux." },
+    { t:"Ouverture du jardin partagé des Combes", d:"08 avril 2026", cat:"Vie du village", tone:"terra", ex:"Rendez-vous samedi 3 mai à 10h pour inaugurer les 12 parcelles." },
+    { t:"Inscriptions scolaires 2026–2027", d:"02 avril 2026", cat:"Enfance", tone:"soleil", ex:"Les inscriptions sont ouvertes jusqu'au 31 mai." },
+  ];
+  return (
+    <section className="section" style={{ background:"var(--creme)", borderTop:"1px solid var(--trait-2)" }}>
+      <div className="container-wide">
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:32, flexWrap:"wrap", gap:12 }}>
+          <div>
+            <div className="eyebrow">— 02 · Actualité</div>
+            <h2 style={{ fontSize:"clamp(26px,3vw,44px)", marginTop:12, fontWeight:400 }}>Ce qui fait vivre <em style={{ fontStyle:"italic", color:"var(--terracotta)" }}>le village</em>.</h2>
+          </div>
+          <button onClick={() => onNavigate("actu")} className="btn btn-ghost" style={{ fontSize:13 }}>Toutes les actualités <Icon.Arrow/></button>
+        </div>
+        {/* Mobile: vertical stack */}
+        <div className="mobile-only" style={{ display:"flex", flexDirection:"column", gap:16 }}>
+          {news.map(n => (
+            <a key={n.t} onClick={() => onNavigate("actu")} style={{ cursor:"pointer", display:"flex", gap:16, alignItems:"flex-start", padding:"16px", background:"var(--ivoire)", borderRadius:12, border:"1px solid var(--trait-2)" }}>
+              <Placeholder label="" ratio="1/1" tone={n.tone} style={{ width:72, height:72, flexShrink:0, borderRadius:8 }}/>
+              <div>
+                <span className="chip" style={{ marginBottom:8 }}><span className="chip-dot"/> {n.cat}</span>
+                <div style={{ fontFamily:"var(--serif)", fontSize:16, lineHeight:1.25, marginTop:6 }}>{n.t}</div>
+                <div style={{ fontFamily:"var(--mono)", fontSize:10.5, color:"var(--ardoise)", marginTop:6 }}>{n.d}</div>
+              </div>
+            </a>
+          ))}
+        </div>
+        {/* Desktop: grid */}
+        <div className="desktop-only" style={{ display:"grid", gridTemplateColumns:"2fr 1fr 1fr", gap:24 }}>
+          <a onClick={() => onNavigate("actu")} style={{ cursor:"pointer" }} className="card">
+            <Placeholder label="conseil municipal" ratio="16/10" tone="garrigue" style={{ borderRadius:"8px 8px 0 0" }}/>
+            <div style={{ padding:28 }}>
+              <div style={{ display:"flex", gap:10, alignItems:"center" }}><span className="chip"><span className="chip-dot"/> {news[0].cat}</span><span style={{ fontFamily:"var(--mono)", fontSize:11, color:"var(--ardoise)" }}>{news[0].d}</span></div>
+              <h3 style={{ fontSize:26, marginTop:14, lineHeight:1.15 }}>{news[0].t}</h3>
+              <p style={{ fontSize:15, color:"var(--encre-2)", marginTop:12, lineHeight:1.6 }}>{news[0].ex}</p>
+              <span className="lk" style={{ marginTop:18, display:"inline-flex" }}>Lire l'article <Icon.Arrow/></span>
+            </div>
+          </a>
+          {news.slice(1).map(n => (
+            <a key={n.t} onClick={() => onNavigate("actu")} style={{ cursor:"pointer" }} className="card">
+              <Placeholder label={n.t.toLowerCase()} ratio="4/3" tone={n.tone} style={{ borderRadius:"8px 8px 0 0" }}/>
+              <div style={{ padding:22 }}>
+                <span className="chip"><span className="chip-dot"/> {n.cat}</span>
+                <h3 style={{ fontSize:18, marginTop:12, lineHeight:1.2 }}>{n.t}</h3>
+                <div style={{ fontFamily:"var(--mono)", fontSize:11, color:"var(--ardoise)", marginTop:10 }}>{n.d}</div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function DemarchesSection({ onNavigate }) {
+  const cats = [
+    { t:"État civil", items:["Acte de naissance","Acte de mariage","Recensement citoyen","Livret de famille"], icon:<Icon.Doc/> },
+    { t:"Urbanisme", items:["Permis de construire","Déclaration préalable","Certificat d'urbanisme","Cadastre"], icon:<Icon.Building/> },
+    { t:"Enfance & scolaire", items:["Inscription école","Cantine et ALAE","Centre de loisirs","Transport scolaire"], icon:<Icon.Family/> },
+    { t:"Vie quotidienne", items:["Carte nationale d'identité","Passeport","Inscription électorale","Location de salle"], icon:<Icon.Heart/> },
+  ];
+  return (
+    <section className="section" style={{ background:"var(--ivoire-2)" }}>
+      <div className="container-wide">
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:32, flexWrap:"wrap", gap:12 }}>
+          <div>
+            <div className="eyebrow">— 03 · Démarches</div>
+            <h2 style={{ fontSize:"clamp(26px,3vw,44px)", marginTop:12, fontWeight:400 }}>Faire <em style={{ fontStyle:"italic", color:"var(--terracotta)" }}>en ligne</em>, ou en mairie.</h2>
+          </div>
+          <button onClick={() => onNavigate("demarches")} className="btn btn-primary" style={{ fontSize:13 }}>Toutes les démarches <Icon.Arrow/></button>
+        </div>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))", gap:1, background:"var(--trait)", border:"1px solid var(--trait)", borderRadius:12, overflow:"hidden" }}>
+          {cats.map((c,i) => (
+            <div key={c.t} style={{ background:"var(--creme)", padding:"24px 20px" }}>
+              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", paddingBottom:16, borderBottom:"1px solid var(--trait-2)" }}>
+                <div style={{ fontFamily:"var(--mono)", fontSize:11, color:"var(--terracotta)", letterSpacing:"0.1em", textTransform:"uppercase" }}>{String(i+1).padStart(2,"0")}</div>
+                <div style={{ width:36, height:36, borderRadius:8, background:"var(--ivoire)", display:"grid", placeItems:"center" }}>{c.icon}</div>
+              </div>
+              <h3 style={{ fontSize:18, marginTop:14, lineHeight:1.1 }}>{c.t}</h3>
+              <ul style={{ listStyle:"none", padding:0, margin:"14px 0 0" }}>
+                {c.items.map((it,j) => (
+                  <li key={it} style={{ borderTop:j===0?"none":"1px dashed var(--trait)", padding:"10px 0" }}>
+                    <a href="#" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", fontSize:13.5, color:"var(--encre-2)", minHeight:32 }}>
+                      <span>{it}</span><Icon.Arrow style={{ opacity:0.4, flexShrink:0 }}/>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div style={{ marginTop:24, background:"var(--encre)", color:"var(--creme)", padding:"24px 28px", borderRadius:12, display:"flex", flexWrap:"wrap", gap:20, alignItems:"center", justifyContent:"space-between" }}>
+          <div>
+            <div style={{ fontFamily:"var(--mono)", fontSize:10.5, letterSpacing:"0.14em", color:"var(--soleil)", textTransform:"uppercase" }}>Besoin d'un accompagnement ?</div>
+            <div style={{ fontFamily:"var(--serif)", fontSize:20, marginTop:4, lineHeight:1.25 }}>France Services & accueil en mairie sur rendez-vous.</div>
+          </div>
+          <div style={{ display:"flex", gap:12, flexWrap:"wrap" }}>
+            <button className="btn btn-accent">Prendre RDV <Icon.Arrow/></button>
+            <a href="tel:0467671011" style={{ display:"inline-flex", alignItems:"center", gap:8, fontSize:13.5, color:"rgba(246,241,232,0.7)", borderBottom:"1px solid rgba(246,241,232,0.3)", paddingBottom:2 }}><Icon.Phone/> 04 67 67 10 11</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function AgendaSection({ onNavigate }) {
+  const events = [
+    { day:"26", mo:"AVR", t:"Marché des producteurs", sub:"Place de la Mairie · 9h–13h", cat:"Tradition", tone:"soleil" },
+    { day:"03", mo:"MAI", t:"Inauguration du jardin partagé", sub:"Chemin des Combes · 10h", cat:"Vie locale", tone:"garrigue" },
+    { day:"11", mo:"MAI", t:"Concert de printemps", sub:"École de musique · 19h", cat:"Culture", tone:"terra" },
+    { day:"18", mo:"MAI", t:"Conseil municipal public", sub:"Salle du conseil · 20h", cat:"Conseil", tone:"nuit" },
+  ];
+  return (
+    <section className="section" style={{ background:"var(--encre)", color:"var(--creme)" }}>
+      <div className="container-wide">
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:32, flexWrap:"wrap", gap:12 }}>
+          <div>
+            <div className="eyebrow" style={{ color:"var(--soleil)" }}>— 04 · Agenda</div>
+            <h2 style={{ color:"var(--creme)", fontSize:"clamp(26px,3vw,44px)", marginTop:12, fontWeight:400 }}>Ce mois-ci, <em style={{ fontStyle:"italic", color:"var(--soleil)" }}>à Combaillaux</em>.</h2>
+          </div>
+          <button onClick={() => onNavigate("agenda")} className="btn btn-ghost" style={{ borderColor:"rgba(246,241,232,0.3)", color:"var(--creme)", fontSize:13 }}>Tout l'agenda <Icon.Arrow/></button>
+        </div>
+        {events.map((e,i) => (
+          <a key={e.t} onClick={() => onNavigate("agenda")} style={{ display:"grid", gridTemplateColumns:"64px auto 1fr auto", gap:"16px 20px", alignItems:"center", padding:"20px 0", borderTop:i===0?"1px solid rgba(246,241,232,0.18)":"1px solid rgba(246,241,232,0.1)", cursor:"pointer" }}>
+            <div style={{ textAlign:"center" }}>
+              <div style={{ fontFamily:"var(--serif)", fontSize:32, lineHeight:1, fontWeight:500 }}>{e.day}</div>
+              <div style={{ fontFamily:"var(--mono)", fontSize:10, letterSpacing:"0.12em", color:"var(--soleil)", marginTop:2 }}>{e.mo}</div>
+            </div>
+            <Placeholder label="" ratio="1/1" tone={e.tone} style={{ borderRadius:6, height:40, width:40 }}/>
+            <div>
+              <div style={{ fontFamily:"var(--serif)", fontSize:18, lineHeight:1.2 }}>{e.t}</div>
+              <div style={{ fontSize:13, color:"rgba(246,241,232,0.6)", marginTop:3 }}>{e.sub}</div>
+            </div>
+            <span className="desktop-only" style={{ padding:"4px 10px", border:"1px solid rgba(246,241,232,0.25)", borderRadius:999, fontFamily:"var(--mono)", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"rgba(246,241,232,0.7)" }}>{e.cat}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function DocsSection() {
+  const docs = [
+    { t:"Compte rendu — Conseil du 14 avril 2026", s:"PDF · 320 Ko", cat:"Conseil" },
+    { t:"Budget primitif 2026", s:"PDF · 1,8 Mo · 42 pages", cat:"Finances" },
+    { t:"PLU — Plan Local d'Urbanisme", s:"Dossier · 8 documents", cat:"Urbanisme" },
+    { t:"Bulletin municipal n°48", s:"PDF · 4,2 Mo · 28 pages", cat:"Communication" },
+  ];
+  return (
+    <section className="section" style={{ background:"var(--ivoire)" }}>
+      <div className="container-wide">
+        <div className="eyebrow">— 05 · Transparence</div>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:32, flexWrap:"wrap", gap:12 }}>
+          <h2 style={{ fontSize:"clamp(24px,2.6vw,38px)", marginTop:12, fontWeight:400, lineHeight:1.1 }}>Les documents <em style={{ fontStyle:"italic", color:"var(--terracotta)" }}>de la commune</em>.</h2>
+        </div>
+        <div style={{ display:"grid", gap:0 }}>
+          {docs.map((d,i) => (
+            <a key={d.t} href="#" style={{ display:"grid", gridTemplateColumns:"auto 1fr auto auto", gap:"0 16px", alignItems:"center", padding:"18px 0", borderTop:i===0?"1px solid var(--encre)":"1px solid var(--trait)", cursor:"pointer", flexWrap:"wrap" }}>
+              <div style={{ width:44, height:44, borderRadius:6, background:"var(--creme)", border:"1px solid var(--trait)", display:"grid", placeItems:"center", flexShrink:0 }}><Icon.Doc/></div>
+              <div style={{ minWidth:0 }}>
+                <div style={{ fontFamily:"var(--serif)", fontSize:17, lineHeight:1.25 }}>{d.t}</div>
+                <div style={{ fontSize:12, color:"var(--ardoise)", marginTop:3, fontFamily:"var(--mono)" }}>{d.s}</div>
+              </div>
+              <span className="chip desktop-only">{d.cat}</span>
+              <Icon.Download style={{ flexShrink:0 }}/>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FinaleSection() {
+  return (
+    <section style={{ background:"var(--creme)", borderTop:"1px solid var(--trait-2)" }}>
+      <div className="container-wide" style={{ padding:"56px 20px" }}>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))", gap:40 }}>
+          <div>
+            <div className="eyebrow">— 06 · Newsletter</div>
+            <h2 style={{ fontSize:"clamp(22px,2.4vw,30px)", marginTop:12, fontWeight:400, lineHeight:1.15 }}>Recevez <em style={{ fontStyle:"italic", color:"var(--terracotta)" }}>le recap de la semaine</em> chaque vendredi.</h2>
+            <form style={{ marginTop:24, display:"flex", gap:8, flexWrap:"wrap" }} onSubmit={e => e.preventDefault()}>
+              <input placeholder="votre@email.fr" style={{ flex:1, minWidth:180, padding:"13px 16px", border:"1px solid var(--trait)", borderRadius:8, fontSize:14, background:"var(--creme)", outline:"none", fontFamily:"var(--sans)" }}/>
+              <button className="btn btn-primary">S'inscrire</button>
+            </form>
+            <p style={{ fontSize:12, color:"var(--ardoise)", marginTop:12 }}>Jamais de publicité. Géré par la mairie.</p>
+          </div>
+          <div>
+            <div className="eyebrow">— 07 · Contact</div>
+            <h2 style={{ fontSize:"clamp(22px,2.4vw,30px)", marginTop:12, fontWeight:400, lineHeight:1.15 }}>Une question&nbsp;? <em style={{ fontStyle:"italic", color:"var(--terracotta)" }}>Écrivez-nous.</em></h2>
+            <div style={{ marginTop:24, display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
+              <a href="tel:0467671011" style={{ display:"flex", gap:12, padding:"16px", border:"1px solid var(--trait)", borderRadius:10, alignItems:"center", minHeight:64 }}>
+                <Icon.Phone/><div><div style={{ fontSize:12, color:"var(--ardoise)" }}>Téléphone</div><div style={{ fontFamily:"var(--serif)", fontSize:16 }}>04 67 67 10 11</div></div>
+              </a>
+              <a href="mailto:contact@combaillaux.fr" style={{ display:"flex", gap:12, padding:"16px", border:"1px solid var(--trait)", borderRadius:10, alignItems:"center", minHeight:64 }}>
+                <Icon.Mail/><div><div style={{ fontSize:12, color:"var(--ardoise)" }}>Mail</div><div style={{ fontFamily:"var(--serif)", fontSize:15 }}>contact@combaillaux.fr</div></div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HomePage({ onNavigate }) {
+  return <>
+    <HeroHome onNavigate={onNavigate}/>
+    <QuickAccess/>
+    <EditoSection/>
+    <NewsSection onNavigate={onNavigate}/>
+    <DemarchesSection onNavigate={onNavigate}/>
+    <AgendaSection onNavigate={onNavigate}/>
+    <DocsSection/>
+    <FinaleSection/>
+  </>;
+}
+
+/* ══════════════════════════════ PAGES ══════════════════════════════ */
+
+function PageHeader({ crumbs, title, subtitle }) {
+  return (
+    <section style={{ background:"var(--ivoire)", borderBottom:"1px solid var(--trait-2)" }}>
+      <div className="container-wide" style={{ padding:"36px 20px 48px" }}>
+        <div style={{ fontFamily:"var(--mono)", fontSize:10.5, letterSpacing:"0.12em", color:"var(--ardoise)", textTransform:"uppercase", display:"flex", gap:8, flexWrap:"wrap" }}>
+          {crumbs.map((c,i) => (
+            <React.Fragment key={i}>
+              <span style={i===crumbs.length-1?{color:"var(--terracotta)"}:{}}>{c}</span>
+              {i<crumbs.length-1 && <span style={{ opacity:0.4 }}>/</span>}
+            </React.Fragment>
+          ))}
+        </div>
+        <h1 style={{ fontFamily:"var(--serif)", fontSize:"clamp(32px,4.8vw,64px)", fontWeight:400, lineHeight:1.05, marginTop:20 }}>{title}</h1>
+        {subtitle && <p style={{ fontSize:17, color:"var(--encre-2)", maxWidth:700, marginTop:16, lineHeight:1.5 }}>{subtitle}</p>}
+      </div>
+    </section>
+  );
+}
+
+function DemarchesPage() {
+  const [tab, setTab] = React.useState("Toutes");
+  const tabs = ["Toutes","État civil","Urbanisme","Enfance","Vie quotidienne","Associations"];
+  const all = [
+    { t:"Acte de naissance", c:"État civil", d:"Gratuit · 3–7 jours", online:true },
+    { t:"Acte de mariage", c:"État civil", d:"Gratuit · 3–7 jours", online:true },
+    { t:"Recensement citoyen", c:"État civil", d:"Obligatoire 16 ans", online:true },
+    { t:"Livret de famille", c:"État civil", d:"Sur rendez-vous", online:false },
+    { t:"Permis de construire", c:"Urbanisme", d:"Instruction 2–3 mois", online:true },
+    { t:"Déclaration préalable", c:"Urbanisme", d:"Instruction 1 mois", online:true },
+    { t:"Certificat d'urbanisme", c:"Urbanisme", d:"Délai 1 mois", online:true },
+    { t:"Consultation cadastre", c:"Urbanisme", d:"Accueil libre", online:false },
+    { t:"Inscription école", c:"Enfance", d:"Jusqu'au 31 mai", online:true },
+    { t:"Cantine · portail famille", c:"Enfance", d:"Réservation en ligne", online:true },
+    { t:"Centre de loisirs", c:"Enfance", d:"Vacances scolaires", online:true },
+    { t:"Carte d'identité", c:"Vie quotidienne", d:"Mairie de Grabels", online:false },
+    { t:"Passeport", c:"Vie quotidienne", d:"Mairie de Grabels", online:false },
+    { t:"Inscription électorale", c:"Vie quotidienne", d:"Avant le 31 déc.", online:true },
+    { t:"Location salle des fêtes", c:"Vie quotidienne", d:"Sur demande", online:false },
+    { t:"Subvention associative", c:"Associations", d:"Dossier · mars", online:true },
+  ];
+  const list = tab==="Toutes" ? all : all.filter(d => d.c===tab);
+  return <>
+    <PageHeader crumbs={["Accueil","Démarches"]} title={<>Toutes les démarches, <em style={{ fontStyle:"italic", color:"var(--terracotta)" }}>en un endroit</em>.</>} subtitle="Faire en ligne quand c'est possible, en mairie sinon."/>
+    <section className="section-sm" style={{ background:"var(--creme)" }}>
+      <div className="container-wide">
+        <div style={{ display:"flex", gap:6, marginBottom:24, paddingBottom:16, borderBottom:"1px solid var(--trait-2)", overflowX:"auto", WebkitOverflowScrolling:"touch" }}>
+          {tabs.map(t => <button key={t} onClick={() => setTab(t)} style={{ padding:"10px 16px", fontSize:13, fontWeight:500, color:tab===t?"var(--creme)":"var(--encre)", background:tab===t?"var(--encre)":"transparent", border:tab===t?"1px solid var(--encre)":"1px solid var(--trait)", borderRadius:999, whiteSpace:"nowrap", minHeight:44 }}>{t}</button>)}
+          <div style={{ flex:1 }}/>
+          <span style={{ fontFamily:"var(--mono)", fontSize:11, color:"var(--ardoise)", alignSelf:"center", flexShrink:0 }}>{list.length} démarches</span>
+        </div>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))", gap:12 }}>
+          {list.map(d => (
+            <a key={d.t} href="#" className="card" style={{ padding:20, display:"flex", flexDirection:"column", gap:10, borderRadius:10 }}>
+              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+                <span className="chip" style={{ fontSize:11 }}>{d.c}</span>
+                <span style={{ fontFamily:"var(--mono)", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:d.online?"var(--garrigue)":"var(--ardoise)", display:"inline-flex", alignItems:"center", gap:5 }}>
+                  {d.online && <span style={{ width:6, height:6, borderRadius:999, background:"var(--garrigue)" }}/>}
+                  {d.online?"En ligne":"En mairie"}
+                </span>
+              </div>
+              <h3 style={{ fontSize:16, lineHeight:1.2 }}>{d.t}</h3>
+              <div style={{ fontSize:12.5, color:"var(--ardoise)", marginTop:"auto" }}>{d.d}</div>
+              <div style={{ paddingTop:12, borderTop:"1px dashed var(--trait)", fontSize:13, fontWeight:500 }}>{d.online?"Commencer →":"Voir détails →"}</div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  </>;
+}
+
+function ActualitePage() {
+  return <>
+    <section style={{ background:"var(--ivoire)" }}>
+      <div className="container-wide" style={{ padding:"32px 20px 0" }}>
+        <div style={{ fontFamily:"var(--mono)", fontSize:10.5, letterSpacing:"0.1em", color:"var(--ardoise)", textTransform:"uppercase", display:"flex", gap:8 }}>
+          <span>Accueil</span><span style={{ opacity:0.4 }}>/</span><span>Actualité</span><span style={{ opacity:0.4 }}>/</span><span style={{ color:"var(--terracotta)" }}>Budget 2026</span>
+        </div>
+      </div>
+    </section>
+    <article>
+      <div style={{ background:"var(--ivoire)" }}>
+        <div className="container-wide" style={{ maxWidth:860, padding:"32px 20px 48px" }}>
+          <div style={{ display:"flex", gap:10, alignItems:"center", marginBottom:20, flexWrap:"wrap" }}>
+            <span className="chip"><span className="chip-dot"/> Conseil municipal</span>
+            <span style={{ fontFamily:"var(--mono)", fontSize:10.5, color:"var(--ardoise)", letterSpacing:"0.08em", textTransform:"uppercase" }}>14 avril 2026 · 4 min</span>
+          </div>
+          <h1 style={{ fontFamily:"var(--serif)", fontSize:"clamp(30px,4.6vw,60px)", lineHeight:1.05, fontWeight:400 }}>Budget 2026 adopté&nbsp;: <em style={{ fontStyle:"italic", color:"var(--terracotta)" }}>l'école, la voirie, la garrigue.</em></h1>
+          <p style={{ fontSize:18, color:"var(--encre-2)", marginTop:20, lineHeight:1.5, fontFamily:"var(--serif)" }}>Le conseil municipal a voté à l'unanimité le budget primitif 2026, maintenu à 3,2&nbsp;M€ sans hausse des taux communaux.</p>
+        </div>
+        <Placeholder label="salle du conseil" ratio="21/9" tone="nuit" style={{ borderRadius:0 }}/>
+      </div>
+      <div style={{ background:"var(--creme)" }}>
+        <div className="container-wide" style={{ maxWidth:860, padding:"48px 20px" }}>
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:16, marginBottom:36, padding:"24px 0", borderTop:"1px solid var(--trait)", borderBottom:"1px solid var(--trait)" }}>
+            {[{n:"3,2 M€",l:"Budget total"},{n:"+0 %",l:"Hausse des taux"},{n:"620 K€",l:"École"}].map(s => (
+              <div key={s.l}><div style={{ fontFamily:"var(--serif)", fontSize:"clamp(22px,4vw,30px)", fontWeight:500, color:"var(--encre)", lineHeight:1 }}>{s.n}</div><div style={{ fontFamily:"var(--mono)", fontSize:10, color:"var(--ardoise)", letterSpacing:"0.1em", textTransform:"uppercase", marginTop:6 }}>{s.l}</div></div>
+            ))}
+          </div>
+          <div style={{ fontSize:16, lineHeight:1.7, color:"var(--encre-2)", fontFamily:"var(--serif)" }}>
+            <p>Le budget primitif de la commune s'établit à <strong style={{ color:"var(--encre)" }}>3 196 000 €</strong>, réparti entre 2,1&nbsp;M€ de fonctionnement et 1,1&nbsp;M€ d'investissement.</p>
+            <blockquote style={{ margin:"28px 0", padding:"20px 24px", borderLeft:"3px solid var(--terracotta)", background:"var(--ivoire)", fontFamily:"var(--serif)", fontStyle:"italic", fontSize:18, color:"var(--encre)", lineHeight:1.4 }}>
+              « Nous voulons investir dans ce qui compte pour les Combaillaulencs et Combaillaulenques &nbsp;: leurs enfants, leurs routes, leur environnement. »
+              <div style={{ fontSize:12.5, color:"var(--ardoise)", marginTop:12, fontStyle:"normal", fontFamily:"var(--mono)" }}>— Daniel Floutard, Maire</div>
+            </blockquote>
+          </div>
+          <a href="#" style={{ display:"inline-flex", gap:10, alignItems:"center", marginTop:24, padding:"14px 20px", border:"1px solid var(--trait)", borderRadius:8, fontSize:14, fontWeight:500 }}><Icon.Download/> Télécharger le budget complet 2026</a>
+        </div>
+      </div>
+    </article>
+  </>;
+}
+
+function ConseilPage() {
+  const members = [
+    { n:"Daniel Floutard", r:"Maire", d:"Élu en 2026" },
+    { n:"Marie Combes", r:"1ère adjointe", d:"Urbanisme, travaux" },
+    { n:"Pierre Arnaud", r:"2ème adjoint", d:"Finances" },
+    { n:"Sylvie Boudou", r:"3ème adjointe", d:"Enfance, scolaire" },
+    { n:"Jean-Luc Martin", r:"4ème adjoint", d:"Culture, associations" },
+    { n:"Claire Rey", r:"5ème adjointe", d:"Environnement" },
+  ];
+  const seances = [
+    { d:"14 avril 2026", t:"Vote du budget primitif", s:"12 délib." },
+    { d:"18 mars 2026", t:"Débat d'orientation budgétaire", s:"8 délib." },
+    { d:"22 février 2026", t:"Travaux école · marché public", s:"6 délib." },
+    { d:"21 janvier 2026", t:"Séance ordinaire", s:"9 délib." },
+  ];
+  return <>
+    <PageHeader crumbs={["Accueil","Conseil municipal"]} title={<>Conseil municipal &<br/><em style={{ fontStyle:"italic", color:"var(--terracotta)" }}>équipe</em> élue.</>} subtitle="15 conseillers municipaux élus pour 6 ans. Séances publiques tous les troisièmes mardis à 20h."/>
+    <section style={{ background:"var(--creme)", borderBottom:"1px solid var(--trait-2)" }}>
+      <div className="container-wide">
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)" }}>
+          {[{n:"15",l:"conseillers"},{n:"5",l:"adjoints"},{n:"6 ans",l:"de mandat"},{n:"12×",l:"séances/an"}].map((s,i) => (
+            <div key={s.l} style={{ padding:"24px 20px", borderLeft:i===0?"none":"1px solid var(--trait-2)", textAlign:"center" }}>
+              <div style={{ fontFamily:"var(--serif)", fontSize:"clamp(28px,4vw,44px)", lineHeight:1, fontWeight:500 }}>{s.n}</div>
+              <div style={{ fontFamily:"var(--mono)", fontSize:10, color:"var(--ardoise)", letterSpacing:"0.1em", textTransform:"uppercase", marginTop:8 }}>{s.l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+    <section className="section" style={{ background:"var(--ivoire)" }}>
+      <div className="container-wide">
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))", gap:48 }}>
+          <div>
+            <div className="eyebrow">— Équipe municipale</div>
+            <h2 style={{ fontSize:"clamp(22px,2.4vw,30px)", marginTop:12, fontWeight:400 }}>Les élus <em style={{ fontStyle:"italic", color:"var(--terracotta)" }}>de la commune</em>.</h2>
+            <div style={{ marginTop:24, display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
+              {members.map(m => (
+                <div key={m.n} style={{ display:"flex", gap:12, padding:"12px 14px", background:"var(--creme)", border:"1px solid var(--trait-2)", borderRadius:8, alignItems:"center" }}>
+                  <Placeholder label="" ratio="1/1" tone="pierre" style={{ width:40, height:40, borderRadius:999, flexShrink:0 }}/>
+                  <div style={{ minWidth:0 }}>
+                    <div style={{ fontFamily:"var(--serif)", fontSize:14, lineHeight:1.2 }}>{m.n}</div>
+                    <div style={{ fontSize:11, color:"var(--terracotta)", fontWeight:500, marginTop:2 }}>{m.r}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="eyebrow">— Séances du conseil</div>
+            <h2 style={{ fontSize:"clamp(22px,2.4vw,30px)", marginTop:12, fontWeight:400 }}>Comptes rendus <em style={{ fontStyle:"italic", color:"var(--terracotta)" }}>récents</em>.</h2>
+            <div style={{ marginTop:24 }}>
+              {seances.map((se,i) => (
+                <a key={se.d} href="#" style={{ display:"grid", gridTemplateColumns:"1fr auto", gap:12, alignItems:"center", padding:"16px 0", borderTop:i===0?"1px solid var(--encre)":"1px solid var(--trait)" }}>
+                  <div>
+                    <div style={{ fontFamily:"var(--serif)", fontSize:16 }}>{se.t}</div>
+                    <div style={{ fontFamily:"var(--mono)", fontSize:10.5, color:"var(--ardoise)", marginTop:4 }}>{se.d} · {se.s}</div>
+                  </div>
+                  <Icon.Download style={{ flexShrink:0 }}/>
+                </a>
+              ))}
+            </div>
+            <div style={{ marginTop:24, padding:"20px 22px", background:"var(--terracotta)", color:"var(--creme)", borderRadius:10, display:"flex", gap:16, alignItems:"center" }}>
+              <Icon.Calendar style={{ width:24, height:24, flexShrink:0 }}/>
+              <div>
+                <div style={{ fontFamily:"var(--mono)", fontSize:10, letterSpacing:"0.12em", textTransform:"uppercase", opacity:0.85 }}>Prochaine séance</div>
+                <div style={{ fontFamily:"var(--serif)", fontSize:17, marginTop:4 }}>Mardi 18 mai 2026 — 20h</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </>;
+}
+
+function AgendaPage() {
+  const events = [
+    { day:"26", mo:"AVR", t:"Marché des producteurs", sub:"Place de la Mairie · 9h–13h", cat:"Tradition", desc:"Maraîchers, fromagers et vignerons." },
+    { day:"30", mo:"AVR", t:"Atelier compost", sub:"Jardin partagé · 14h", cat:"Environnement", desc:"Animé par le SIOM. Gratuit sur inscription." },
+    { day:"03", mo:"MAI", t:"Inauguration du jardin partagé", sub:"Chemin des Combes · 10h", cat:"Vie locale", desc:"12 parcelles remises aux habitants." },
+    { day:"08", mo:"MAI", t:"Cérémonie du 8 mai", sub:"Monument aux morts · 11h", cat:"Commémoration", desc:"Cérémonie officielle avec anciens combattants." },
+    { day:"11", mo:"MAI", t:"Concert de printemps", sub:"École de musique · 19h", cat:"Culture", desc:"Élèves et professeurs de l'école." },
+    { day:"18", mo:"MAI", t:"Conseil municipal public", sub:"Salle du conseil · 20h", cat:"Conseil", desc:"Ordre du jour : subventions, PLU." },
+    { day:"24", mo:"MAI", t:"Nettoyage de la garrigue", sub:"Parking nord · 9h", cat:"Environnement", desc:"Gants et sacs fournis." },
+    { day:"31", mo:"MAI", t:"Fête des voisins", sub:"Dans toute la commune", cat:"Vie locale", desc:"Kits fournis par la mairie." },
+  ];
+  return <>
+    <PageHeader crumbs={["Accueil","Agenda"]} title={<>Ce qui se passe <em style={{ fontStyle:"italic", color:"var(--terracotta)" }}>à Combaillaux</em>.</>} subtitle="Marchés, concerts, conseil municipal, rencontres associatives."/>
+    <section className="section-sm" style={{ background:"var(--creme)" }}>
+      <div className="container-wide">
+        <div style={{ display:"flex", gap:6, marginBottom:24, overflowX:"auto", WebkitOverflowScrolling:"touch", paddingBottom:4 }}>
+          {["Tout","Culture","Vie locale","Environnement","Conseil","Tradition"].map((t,i) => (
+            <button key={t} style={{ padding:"9px 14px", fontSize:13, fontWeight:500, color:i===0?"var(--creme)":"var(--encre)", background:i===0?"var(--encre)":"transparent", border:i===0?"1px solid var(--encre)":"1px solid var(--trait)", borderRadius:999, whiteSpace:"nowrap", minHeight:44 }}>{t}</button>
+          ))}
+        </div>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(300px,1fr))", gap:16 }}>
+          {events.map(e => (
+            <a key={e.t} href="#" className="card" style={{ display:"grid", gridTemplateColumns:"88px 1fr", borderRadius:10, overflow:"hidden" }}>
+              <div style={{ padding:"20px 12px", background:"var(--ivoire)", borderRight:"1px solid var(--trait-2)", textAlign:"center", display:"flex", flexDirection:"column", justifyContent:"center", alignItems:"center" }}>
+                <div style={{ fontFamily:"var(--serif)", fontSize:36, lineHeight:1, fontWeight:500 }}>{e.day}</div>
+                <div style={{ fontFamily:"var(--mono)", fontSize:10, letterSpacing:"0.12em", color:"var(--terracotta)", marginTop:4 }}>{e.mo}</div>
+              </div>
+              <div style={{ padding:"16px 18px" }}>
+                <span className="chip" style={{ fontSize:11 }}>{e.cat}</span>
+                <h3 style={{ fontSize:16, marginTop:8, lineHeight:1.2 }}>{e.t}</h3>
+                <div style={{ fontSize:12.5, color:"var(--ardoise)", marginTop:4 }}>{e.sub}</div>
+                <div style={{ fontSize:13, color:"var(--encre-2)", marginTop:8, lineHeight:1.5 }}>{e.desc}</div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  </>;
+}
+
+/* ══════════════════════════════ APP ══════════════════════════════ */
+
+const ACCENTS = {
+  terracotta: { c:"#B8553A", d:"#8E3E28" },
+  garrigue:   { c:"#4A5D3A", d:"#2F3D26" },
+  nuit:       { c:"#1B2230", d:"#0E1624" },
+  soleil:     { c:"#D99A3B", d:"#B47A1F" },
+};
+
+function TweaksPanel({ tweaks, setTweaks, onNavigate }) {
+  const [open, setOpen] = React.useState(false);
+  const upd = (k,v) => setTweaks(prev => ({...prev,[k]:v}));
+  return (
+    <>
+      <button onClick={() => setOpen(o => !o)} className="desktop-only" style={{ position:"fixed", bottom:20, right:20, zIndex:1001, background:"var(--encre)", color:"var(--creme)", border:"none", borderRadius:10, padding:"10px 16px", fontFamily:"var(--mono)", fontSize:12, letterSpacing:"0.08em", cursor:"pointer", boxShadow:"0 8px 24px rgba(0,0,0,0.3)" }}>
+        ⚙ Tweaks
+      </button>
+      {open && (
+        <div className="desktop-only" style={{ position:"fixed", bottom:70, right:20, width:280, background:"var(--creme)", border:"1px solid var(--encre)", borderRadius:12, padding:20, zIndex:1000, boxShadow:"0 30px 80px -20px rgba(0,0,0,0.35)", fontFamily:"var(--sans)" }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:16 }}>
+            <div style={{ fontFamily:"var(--serif)", fontSize:18 }}>Tweaks</div>
+            <span style={{ fontFamily:"var(--mono)", fontSize:10, color:"var(--ardoise)", textTransform:"uppercase" }}>prototype</span>
+          </div>
+          <div style={{ marginBottom:16 }}>
+            <div style={{ fontSize:11, fontFamily:"var(--mono)", letterSpacing:"0.08em", textTransform:"uppercase", color:"var(--ardoise)", marginBottom:8 }}>Couleur d'accent</div>
+            <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:6 }}>
+              {Object.entries(ACCENTS).map(([k,v]) => (
+                <button key={k} onClick={() => upd("accentColor",k)} title={k} style={{ height:36, borderRadius:6, background:v.c, border:tweaks.accentColor===k?"2px solid var(--encre)":"1px solid var(--trait)" }}/>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div style={{ fontSize:11, fontFamily:"var(--mono)", letterSpacing:"0.08em", textTransform:"uppercase", color:"var(--ardoise)", marginBottom:8 }}>Navigation</div>
+            <div style={{ display:"grid", gap:4 }}>
+              {[{id:"home",l:"Homepage"},{id:"demarches",l:"Démarches"},{id:"actu",l:"Actualité"},{id:"conseil",l:"Conseil municipal"},{id:"agenda",l:"Agenda"}].map(p => (
+                <button key={p.id} onClick={() => { onNavigate(p.id); setOpen(false); }} style={{ textAlign:"left", padding:"8px 10px", borderRadius:6, border:"1px solid var(--trait)", background:"var(--ivoire)", fontSize:13 }}>{p.l}</button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function App() {
+  const [page, setPage] = React.useState("home");
+  const [tweaks, setTweaks] = React.useState({ accentColor:"terracotta" });
+
+  React.useEffect(() => { window.scrollTo({ top:0, behavior:"instant" }); }, [page]);
+
+  React.useEffect(() => {
+    const a = ACCENTS[tweaks.accentColor] || ACCENTS.terracotta;
+    document.documentElement.style.setProperty("--terracotta", a.c);
+    document.documentElement.style.setProperty("--terracotta-d", a.d);
+  }, [tweaks.accentColor]);
+
+  const nav = (id) => setPage(id);
+  const screens = { demarches:DemarchesPage, actu:ActualitePage, conseil:ConseilPage, agenda:AgendaPage };
+  const Screen = screens[page] || HomePage;
+
+  return (
+    <div style={{ paddingBottom:0 }}>
+      <TopBar/>
+      <MainNav onNavigate={nav} current={page}/>
+      <Screen onNavigate={nav}/>
+      <Footer onNavigate={nav}/>
+      <BottomNav current={page} onNavigate={nav}/>
+      <TweaksPanel tweaks={tweaks} setTweaks={setTweaks} onNavigate={nav}/>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+  </script>
+</body>
+</html>
