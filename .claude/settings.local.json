@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:api.anthropic.com)",
+      "Bash(mkdir -p /tmp/design-extract)",
+      "Read(//tmp/**)",
+      "Bash(cp \"C:/Users/Mira Alexandre/.claude/projects/C--Users-Mira-Alexandre-Desktop-site-combaillaux-avec-claude-design---claude-code--/65ee695b-2d6f-49e4-82a2-d768777da067/tool-results/webfetch-1776592782588-6qq0zh.bin\" ./design.gz)",
+      "Bash(gunzip -f design.gz)",
+      "Bash(mkdir -p content)",
+      "Bash(tar -xf design -C content)",
+      "mcp__06653fdc-b13f-4fd0-80a4-eaaeb59abdc5__deploy_to_vercel",
+      "Bash(npx vercel:*)",
+      "mcp__06653fdc-b13f-4fd0-80a4-eaaeb59abdc5__get_deployment",
+      "WebFetch(domain:mairie-combaillaux.vercel.app)",
+      "Bash(gh auth:*)",
+      "Bash(where git:*)",
+      "Bash(git --version)",
+      "Bash(winget install:*)",
+      "Bash(where gh:*)",
+      "Bash(powershell -Command \"where.exe gh\")",
+      "Read(//c/Program Files/GitHub CLI/**)",
+      "Bash(\"C:/Program Files/GitHub CLI/gh.exe\" auth status)",
+      "Bash(\"C:/Program Files/GitHub:*)"
+    ]
+  }
+}

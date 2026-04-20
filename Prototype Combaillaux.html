@@ -804,11 +804,10 @@ function ActualitePage() {
 function ConseilPage() {
   const members = [
     { n:"Daniel Floutard", r:"Maire", d:"Élu en 2026" },
-    { n:"Marie Combes", r:"1ère adjointe", d:"Urbanisme, travaux" },
-    { n:"Pierre Arnaud", r:"2ème adjoint", d:"Finances" },
-    { n:"Sylvie Boudou", r:"3ème adjointe", d:"Enfance, scolaire" },
-    { n:"Jean-Luc Martin", r:"4ème adjoint", d:"Culture, associations" },
-    { n:"Claire Rey", r:"5ème adjointe", d:"Environnement" },
+    { n:"Ghislaine VALLESPIR", r:"1ère adjointe", d:"Culture, Environnement, associations " },
+    { n:"Alain DE CAROLIS", r:"2ème adjoint", d:"Finances Urbanisme, travaux" },
+    { n:"Chantal DELAS", r:"3ème adjointe", d:"Finances" },
+    { n:"Serge TRECCIOLA", r:"4ème adjoint", d:"Enfance, scolaire" },
   ];
   const seances = [
     { d:"14 avril 2026", t:"Vote du budget primitif", s:"12 délib." },
@@ -821,7 +820,7 @@ function ConseilPage() {
     <section style={{ background:"var(--creme)", borderBottom:"1px solid var(--trait-2)" }}>
       <div className="container-wide">
         <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)" }}>
-          {[{n:"15",l:"conseillers"},{n:"5",l:"adjoints"},{n:"6 ans",l:"de mandat"},{n:"12×",l:"séances/an"}].map((s,i) => (
+          {[{n:"19",l:"conseillers"},{n:"4",l:"adjoints"},{n:"6 ans",l:"de mandat"},{n:"12×",l:"séances/an"}].map((s,i) => (
             <div key={s.l} style={{ padding:"24px 20px", borderLeft:i===0?"none":"1px solid var(--trait-2)", textAlign:"center" }}>
               <div style={{ fontFamily:"var(--serif)", fontSize:"clamp(28px,4vw,44px)", lineHeight:1, fontWeight:500 }}>{s.n}</div>
               <div style={{ fontFamily:"var(--mono)", fontSize:10, color:"var(--ardoise)", letterSpacing:"0.1em", textTransform:"uppercase", marginTop:8 }}>{s.l}</div>
